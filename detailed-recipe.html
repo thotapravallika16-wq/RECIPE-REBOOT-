@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Detailed Recipe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="recipe.html" class="site-header">
+    <div class="logo">👩‍🍳 Back to Grocery</div>
+  </a>
+
+  <div class="container">
+    <div class="recipe-card" id="recipe-container">
+      <!-- Recipe content will be injected here -->
+    </div>
+  </div>
+
+  <script>
+    async function loadRecipe() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const recipeIndex = parseInt(urlParams.get("recipe"), 10);
+      const container = document.getElementById("recipe-container");
+  
+      try {
+        const res = await fetch("recipes.json");
+        const recipes = await res.json();
+        const recipeData = recipes[recipeIndex];
+        
+        if (!recipeData) {
+          container.innerHTML = "<h2>❌ Invalid recipe index</h2>";
+          return;
+        }
+  
+        const lines = recipeData.recipe.split("\n");
+        const title = lines[0];
+        const time = lines.find(line => line.includes("⏱️ Time"));
+
+  
+        const ingredientsStart = lines.findIndex(line => line.includes("🧂 Ingredients"));
+        const instructionsStart = lines.findIndex(line => line.includes("👩‍🍳 Instructions"));
+  
+        let ingredients = [];
+        const rawIngredientLine = lines[ingredientsStart];
+
+        // Check if ingredients are inline after colon
+        if (rawIngredientLine.includes(":")) {
+        const rawList = rawIngredientLine.split(":")[1];
+        ingredients = rawList.split(",").map(item => item.trim());
+        } else {
+        // fallback if ingredients are listed in next lines (old way)
+        ingredients = lines.slice(ingredientsStart + 1, instructionsStart).map(i => i.replace(/^- /, ""));
+        }
+
+        let steps = [];
+        if (lines[instructionsStart].includes(":")) {
+        steps = lines.slice(instructionsStart + 1);
+        } else {
+        steps = lines.slice(instructionsStart + 1);
+        }
+  
+        container.innerHTML = `
+          <h1>${title}</h1>
+          ${time ? `<p><strong>${time}</strong></p>` : ""}
+          <h2>🧂 Ingredients</h2>
+          <ul>${ingredients.map(i => `<li>${i}</li>`).join("")}</ul>
+          <h2>👩‍🍳 Instructions</h2>
+          <ol>${steps.map(s => `<li>${s.replace(/^\d+\.\s*/, "")}</li>`).join("")}</ol>
+          <a href="recipe.html" class="back-link">← Choose different ingredients</a>
+        `;
+      } catch (err) {
+        container.innerHTML = "❌ Failed to load recipe.";
+        console.error(err);
+      }
+    }
+  
+    loadRecipe();
+  </script>
+  
+  
+</body>
+</html>

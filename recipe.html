@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Grocery Recipe Finder</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <a href="index.html" class="site-header">
+        <div class="logo">👩‍🍳 Recipe Reboot</div>
+      </a>
+    
+  <div class="container">
+    <h1>🥦 Grocery Recipe Finder</h1>
+
+    <input type="text" id="search" placeholder="Search groceries..." onkeyup="filterItems()" />
+
+    <div class="grocery-list" id="grocery-list">
+      <!-- JS will inject items -->
+    </div>
+
+    <button onclick="findRecipe()">Get Recipe 🍲</button>
+
+    <div id="recipe-result"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
